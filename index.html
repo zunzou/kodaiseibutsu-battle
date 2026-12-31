@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>古代生物バトル 体験版</title>
+<meta name="description" content="ティラノサウルスとトリケラトプスで、20体の古代生物に挑む3Dアクションゲーム。ブラウザで無料で遊べます。登録もインストールもいりません。">
+<meta property="og:title" content="古代生物バトル 体験版"><meta property="og:description" content="ティラノサウルスとトリケラトプスで、20体の古代生物に挑む3Dアクションゲーム。ブラウザで無料で遊べます。登録もインストールもいりません。"><meta property="og:type" content="website"><meta property="og:url" content="https://zunzou.github.io/kodaiseibutsu-battle/"><meta property="og:image" content="https://zunzou.github.io/kodaiseibutsu-battle/thumb.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="古代生物バトル"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--a:#ff7a3c;--b:#7db8ff;--ink:#f7ecd6;--ground:#1c1310}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:var(--ground);color:var(--ink);font:700 16px/1.5 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.hide{display:none!important}
+h1,h2,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;margin:0;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<style>
+#load{position:fixed;inset:0;display:grid;place-content:center;gap:18px;padding:24px;background:linear-gradient(#2b1712 0 34%,#4a2418 34% 47%,#6e3a22 47% 58%,#94613a 58% 72%,#3d3a35 72% 84%,#23201f 84%);text-align:center;z-index:9;transition:opacity .6s}
+#load h1{font-size:clamp(38px,11vw,72px);text-shadow:0 3px 0 #1c1310}
+#load p{margin:0}#bar{height:10px;width:min(72vw,360px);margin:auto;border-radius:9px;background:#1c1310;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffb44a}
+</style>
+<section id="load"><h1>古代生物<br>バトル</h1><div id="bar"><i></i></div><p id="lt">地層を掘っています</p></section>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#title>*{pointer-events:auto}
+#title header{padding:max(18px,env(safe-area-inset-top)) 18px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#title header button{pointer-events:auto}#title header .chip.coins{display:flex;align-items:center}
+#title h1{font-size:clamp(36px,10.5vw,68px);text-shadow:0 2px 0 rgba(28,19,16,.9),0 0 26px rgba(28,19,16,.55)}
+#tray{background:var(--ground);padding:14px 16px max(16px,env(safe-area-inset-bottom));display:grid;gap:12px;border-top:4px solid;border-image:linear-gradient(90deg,var(--a) 50%,var(--b) 50%) 1}
+
+.coin{font-weight:900;white-space:nowrap}.coin::before{content:"";display:inline-block;width:.95em;height:.95em;margin-right:.3em;vertical-align:-.12em;border-radius:50%;background:radial-gradient(circle at 36% 32%,#fff0b8 0 14%,#ffc23c 15% 58%,#c97a12 60%)}
+.xp{height:8px;border-radius:5px;background:#120b08;overflow:hidden;margin:5px 0}.xp i{display:block;height:100%;background:var(--a)}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:10px}.bar2 #lap{font-size:14px;margin-right:auto}
+#bUp{background:#38261d;min-height:44px;border-radius:12px;padding:0 16px;font-size:15px}#bUp.hot{background:#ffc23c;color:#1c1310}
+.path{display:flex;gap:7px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;padding:3px 0}.path::-webkit-scrollbar{display:none}
+.path button{flex:0 0 68px;height:58px;border-radius:10px;position:relative;overflow:hidden;background:#38261d;border:3px solid transparent;padding:0}.path button[aria-pressed=true]{border-color:var(--b)}.path img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.path b{position:absolute;left:5px;top:0;font:400 19px/1.3 "Dela Gothic One",sans-serif;text-shadow:0 1px 3px #1c1310,0 0 6px #1c1310}.path s{position:absolute;left:0;right:0;bottom:0;text-decoration:none;font-size:12px;line-height:1.35;text-align:center;color:#ffd257;background:rgba(28,19,16,.72)}
+.path .lk s{display:none}.path .pay s{display:block;color:var(--ink)}.path .pay img{opacity:.7}.path .nm{flex-basis:84px}.path .nm s{color:var(--ink);font-size:11px}#info small{font-size:12px;line-height:1.35;display:inline-block}#info .ds,#info .ch{display:block}.prg{justify-content:flex-start!important;gap:18px!important;background:#38261d;border-radius:12px;padding:12px 18px}.w.one{grid-template-columns:1fr!important}#foe.path{min-height:64px}
+.row{display:grid;gap:5px}.row>span{font-size:13px;line-height:1.2}
+.pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pick button{position:relative;border-radius:11px;overflow:hidden;aspect-ratio:1.42;padding:0;background:#38261d;border:3px solid transparent;transition:transform .15s}
+.pick button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pick button b{position:absolute;left:0;right:0;bottom:0;font-size:clamp(10px,2.9vw,12.5px);line-height:1.15;padding:14px 1px 2px;white-space:nowrap;text-align:center;background:linear-gradient(transparent,rgba(28,19,16,.92))}
+.pick button[aria-pressed=true]{transform:translateY(-3px)}#me button[aria-pressed=true]{border-color:var(--a)}#foe button[aria-pressed=true]{border-color:var(--b)}
+.pick button u{position:absolute;left:4px;top:2px;text-decoration:none;font-size:11px;line-height:1.3;text-shadow:0 1px 2px #1c1310,0 0 5px #1c1310}.pick button:disabled:not(.lk){opacity:.3}.pick button.lk b{font-size:11px;background:none;color:#ffd257}#foe.pick button{aspect-ratio:1.75}
+#info{font-size:14px;line-height:1.45;min-height:2.9em;font-weight:500}#info b{font-weight:900}
+#go{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:stretch}
+.seg{display:flex;background:#38261d;border-radius:14px;padding:4px}.seg button{padding:8px 11px;border-radius:10px;font-size:14px;min-height:44px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+#start{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:24px;background:var(--a);color:#1c1310;border-radius:14px;min-height:52px}#start:active{transform:scale(.97)}#start:disabled{opacity:.6;font-size:17px}
+.chip{background:rgba(28,19,16,.78);border-radius:12px;padding:8px 13px;font-size:14px;min-height:44px;white-space:nowrap}
+@media (min-aspect-ratio:1/1){#tray{width:min(500px,52vw);border-radius:0 18px 0 0;padding:12px 16px 14px;gap:9px}.pick button{aspect-ratio:1.75}#foe.pick button{aspect-ratio:2.4}#title h1{font-size:clamp(30px,5vw,68px)}}
+@media (max-height:760px) and (orientation:portrait){#tray{padding:9px 14px max(10px,env(safe-area-inset-bottom));gap:7px}#info .ds,#info .ch{display:none}#info{font-size:13px;line-height:1.35}.pick button{aspect-ratio:1.55}.path button{height:52px}#foe.path{min-height:58px}#start{min-height:46px;font-size:21px}#title header{gap:6px}#title header .chip{padding:5px 11px}}
+@media (max-height:460px){#title{flex-direction:row-reverse;justify-content:space-between}#title header{flex-direction:column;align-items:flex-end;height:100%;padding-bottom:12px;padding-right:max(14px,env(safe-area-inset-right))}#title h1{font-size:28px;text-align:right}#tray{width:min(430px,55vw);height:100%;border-top:0;border-radius:0;align-content:center;gap:6px;padding:8px 12px 8px max(12px,env(safe-area-inset-left))}#info{display:none}#start{font-size:20px;min-height:44px}.pick button{aspect-ratio:2}.path button{height:50px}}
+</style>
+<main id="title" class="hide">
+  <header><h1>古代生物<br>バトル</h1><div style="display:grid;gap:8px;justify-items:end"><span class="chip coins"><span class="coin cv">0</span></span><button class="chip" id="bBox">標本箱 <span id="bn">0</span>/20</button><button class="chip" id="bHelp">遊び方と練習</button></div></header>
+  <div id="tray">
+    <div class="bar2"><div class="seg" role="group" aria-label="遊ぶモード"><button id="tS">ステージ</button><button id="tF">自由対戦</button></div><span id="lap"></span><button id="bUp">強化</button></div>
+    <div class="row"><span>自分</span><div class="pick" id="me"></div></div>
+    <div class="row"><span>相手</span><div class="path" id="foe"></div></div>
+    <div id="info"></div>
+    <div id="go"><div class="seg" id="lv" role="group" aria-label="強さ"></div><button id="start">戦う</button></div>
+  </div>
+</main>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none}
+#top{position:absolute;left:0;right:0;top:0;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;text-shadow:0 1px 3px #1c1310,0 0 8px rgba(28,19,16,.7)}
+.f>b{font-size:14px;display:block;line-height:18px;height:18px;white-space:nowrap}.sb{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:12px;line-height:16px;white-space:nowrap}.f.r .sb{justify-content:flex-end}.sb .st{flex:1;margin:0;width:auto}#p0,#p1{font-weight:900}.f.r{text-align:right}
+.hp{height:15px;background:rgba(28,19,16,.78);border-radius:4px;overflow:hidden;position:relative;transform:skewX(-14deg)}.f.r .hp{transform:skewX(14deg) scaleX(-1)}
+.hp i,.hp u{position:absolute;inset:0;transform-origin:left;background:var(--a)}.f.r .hp i{background:var(--b)}.hp u{background:#fff3d8;transition:transform .5s .25s}
+.st{height:5px;margin-top:4px;background:rgba(28,19,16,.6);border-radius:3px;overflow:hidden;width:62%}.st i{display:block;height:100%;background:var(--ink);transform-origin:left}
+#war{grid-column:1/-1;position:relative;font-size:10.5px;line-height:15px}#war>span{position:absolute;top:0;z-index:1;text-shadow:0 0 3px #1c1310,0 0 3px #1c1310,0 1px 2px #1c1310}#e0{left:7px}#e1{right:7px}
+#wb{height:15px;border-radius:6px;background:var(--b);position:relative;box-shadow:0 0 0 2px rgba(28,19,16,.75)}#wb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px 0 0 6px;background:var(--a)}#wb u{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#fff6dd;border-radius:2px;box-shadow:0 0 10px #ffd889}
+#cue,#mk{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .08s}#cue.on,#mk.on{opacity:1}
+#cue i,#cue b{position:absolute;width:128px;height:128px;left:-64px;top:-64px;border-radius:50%;border:6px solid #ff4a2e;box-shadow:0 0 0 2px rgba(28,19,16,.6)}#cue b{border:3px dashed rgba(255,246,221,.85);box-shadow:none}#cue.now i{border-color:#ffd23c;border-width:11px;box-shadow:0 0 34px 8px #ffc23c,inset 0 0 26px #ffc23c}#cue.now b{opacity:0}
+#mk b{position:absolute;left:-30px;top:-64px;width:60px;text-align:center;font:400 56px/1 "Dela Gothic One",sans-serif;color:#ff4a2e;text-shadow:0 0 3px #fff3d8,0 0 3px #fff3d8,0 2px 8px #1c1310}
+#note{position:absolute;left:0;right:0;top:45%;text-align:center;font-size:19px;font-weight:900;text-shadow:0 1px 4px #1c1310,0 0 10px #1c1310;opacity:0}#note.on{animation:nt .9s both}@keyframes nt{0%{opacity:0}10%,70%{opacity:1}100%{opacity:0}}
+#call{position:absolute;left:0;right:0;top:27%;text-align:center;font-family:"Dela Gothic One",sans-serif;font-size:clamp(28px,8.4vw,54px);line-height:1.1;text-shadow:0 2px 0 #1c1310,0 0 22px rgba(28,19,16,.75)}
+#call small{display:block;padding:4px 22px 0;text-wrap:balance;font:700 15px/1.5 "Zen Kaku Gothic New",sans-serif}#call.on{animation:pop 1.5s both}@keyframes pop{0%{opacity:0;transform:scale(1.5)}12%{opacity:1;transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#tip{position:absolute;left:16px;right:16px;bottom:max(316px,38%);text-align:center;font-size:15px;text-shadow:0 1px 4px #1c1310,0 0 10px #1c1310}
+#pad{position:absolute;left:0;bottom:0;width:52%;height:58%;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:124px;height:124px;border-radius:50%;border:3px solid rgba(247,236,214,.8);background:rgba(28,19,16,.45);box-shadow:0 0 0 2px rgba(28,19,16,.45);transform:translate(-50%,-50%);left:88px;bottom:-22px;top:auto}#stick.run{border-color:#ffd23c;box-shadow:0 0 22px 3px rgba(255,194,60,.6)}#stick.run i{background:#ffd23c}#stick{opacity:.85}#stick.dn{opacity:1}#stick i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(247,236,214,.8)}
+#btn{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:212px;height:280px;pointer-events:none}
+#btn button{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;background:rgba(28,19,16,.66);border:3px solid rgba(247,236,214,.65);font-weight:900;font-size:15px;line-height:1.15;padding:0}
+#btn button.dn{transform:scale(.92);background:rgba(247,236,214,.35)}#btn button.no{opacity:.45}
+#bL.flk{box-shadow:0 0 0 3px #ffc83a,0 0 22px #ffc83a88}#bL.bk{box-shadow:0 0 0 5px #fff0a0,0 0 34px #ffe27acc}
+#bL{right:0;bottom:0;width:104px;height:104px;font-size:19px!important;border-color:var(--a)!important}#bH{right:8px;bottom:115px;width:80px;height:80px}#bK{right:104px;bottom:88px;width:78px;height:78px;border:0!important;background:conic-gradient(#ffe2a6 var(--u,0%),#634b3d 0)!important}#bK span{position:absolute;inset:7px;border-radius:50%;display:grid;place-content:center;background:#3a2419}#bD{right:116px;bottom:0;width:80px;height:80px}
+#bU{right:74px;bottom:188px;width:86px;height:86px;border:0!important;background:conic-gradient(var(--a) var(--u,0%),#634b3d 0)!important}#bU span{position:absolute;inset:8px;border-radius:50%;display:grid;place-content:center;background:#2a1b15}#bU.rdy span{background:var(--a);color:#1c1310}#bU.rdy{animation:pl 1s infinite alternate}@keyframes pl{to{box-shadow:0 0 26px 5px var(--a)}}
+#btn #bD.now{background:#ffd23c;color:#1c1310;border-color:#fff6dd;opacity:1;box-shadow:0 0 0 7px rgba(255,210,60,.45),0 0 34px 10px #ffc23c;transform:scale(1.14)}#btn #bD.ok{background:#fff6dd;color:#1c1310}
+#sys{position:absolute;right:12px;top:calc(max(12px,env(safe-area-inset-top)) + 100px);display:grid;gap:8px;opacity:0;pointer-events:none;transition:opacity .3s}#sys.on{opacity:1;pointer-events:auto}#tapz{position:absolute;left:0;right:0;top:0;height:42%;pointer-events:auto}#sys button{width:44px;height:44px;border-radius:12px;background:rgba(28,19,16,.6);display:grid;place-content:center}
+#sys svg{width:20px;height:20px;fill:var(--ink)}
+#key{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;font-weight:500;text-shadow:0 1px 4px #1c1310;display:none}
+#buy>div{padding-bottom:0}#buy .btns{grid-template-columns:1fr;position:sticky;bottom:0;background:var(--ground);padding:10px 0 max(16px,env(safe-area-inset-bottom))}#bm{grid-column:1/-1}#buy #bBuy{grid-column:1/-1;font-size:18px}#buy #bTest:not(.hide)~.main{grid-column:auto}#buy #bBuy~.main{background:#38261d;color:var(--ink)}#buy #bBuy.hide~.main{background:var(--a);color:#1c1310}#buy button:disabled{opacity:.55}#bm{background:#38261d;border-radius:12px;padding:10px 14px;font-size:14px}
+@media (max-width:440px){#lv{padding:4px 3px}#lv button{padding:8px 6px;font-size:13px;white-space:nowrap}#start{font-size:clamp(15px,5vw,22px);padding:6px 4px}}
+@media (min-aspect-ratio:1/1){#sys{right:auto;left:max(12px,env(safe-area-inset-left));grid-auto-flow:column}#tip{bottom:44px;left:26%;right:26%}#call{top:20%}}
+@media (hover:hover) and (pointer:fine){#key{display:block}#btn{transform:scale(.8);transform-origin:right bottom}}
+#bars{position:absolute;inset:0;pointer-events:none}#bars::before,#bars::after{content:"";position:absolute;left:0;right:0;height:0;background:#0d0806;transition:height .35s}#bars::before{top:0}#bars::after{bottom:0}#bars.on::before,#bars.on::after{height:9%}
+#r3{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:18px}#r3 #gm{margin:0;flex:0 1 auto}#tr{display:flex;flex:1 0 74px;max-width:130px;align-items:center;gap:6px;font-size:11px;line-height:1.3;white-space:nowrap;opacity:.75}#tr span{flex:0 1 74px;height:5px;border-radius:3px;background:rgba(28,19,16,.6);overflow:hidden}#tr span i{display:block;height:100%;background:#ffd23c;transform-origin:left}#tr.on{opacity:1;color:#ffe08a}#tr b{font-size:11px}
+#rd3{font-size:12px}
+#gm #bk.hot{background:#ffd23c;color:#1c1310}#gm #bk.hot i{background:rgba(28,19,16,.3)}#gm #bk.hot i.on{background:#c2281a}#gm{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-top:3px;font-size:11px;line-height:1.3}#gm span{background:rgba(28,19,16,.72);border-radius:6px;padding:2px 7px;text-shadow:none}#gm i{display:inline-block;width:9px;height:9px;margin-left:4px;border-radius:2px;background:rgba(247,236,214,.25)}#gm i.on{background:#ffd23c}#gm.dim span:has(i){color:#ff9a80}
+#ink{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:radial-gradient(circle at 50% 46%,rgba(8,4,20,.1) 0 14%,rgba(8,4,20,.78) 40%,rgba(6,3,16,.97) 72%)}#ink.on{opacity:1}
+.path .bg2{border-color:#c98a2a}.path .bg3,.path .bg4{border-color:#d8402a}
+.pips3{display:inline-flex;gap:5px;vertical-align:.02em}.pips3 i{width:9px;height:9px;border-radius:50%;background:rgba(247,236,214,.28)}.pips3 i.bs{width:12px;height:12px;margin-top:-1.5px;border-radius:3px;transform:rotate(45deg) scale(.86)}.pips3 i.ok{background:#ffd257}.pips3 i.on{background:var(--b);box-shadow:0 0 0 2px var(--ink)}.pips3.big i{width:18px;height:18px}.pips3.big{gap:12px;align-items:center}.pips3.big i.bs{width:22px;height:22px;margin:0}
+body.boss #n1{color:#ff7a66}body.boss #hud::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 90px 12px rgba(150,8,0,.55);animation:bp 1.4s infinite alternate}@keyframes bp{from{opacity:.45}to{opacity:1}}
+</style>
+<section id="hud" class="hide">
+  <div id="ink"></div>
+  <div id="bars"></div>
+  <div id="play">
+    <div id="top">
+      <div class="f"><b id="n0"></b><div class="hp"><u id="g0"></u><i id="h0"></i></div><div class="sb"><span id="p0"></span><div class="st"><i id="s0"></i></div></div></div>
+      <div class="f r"><b id="n1"></b><div class="hp"><u id="g1"></u><i id="h1"></i></div><div class="sb"><span id="rd3"></span><span id="p1"></span></div></div>
+      <div id="r3"><div id="tr"><b id="trn"></b><span><i id="trv"></i></span></div><div id="gm"></div></div>
+      <div id="war"><span id="e0"></span><div id="wb"><i></i><u></u></div><span id="e1"></span></div>
+    </div>
+    <div id="tapz"></div>
+    <div id="sys"><button id="bP" aria-label="一時停止"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button><button id="bS" aria-label="音の切り替え"><svg viewBox="0 0 20 20"><path d="M2 7h4l5-5v16l-5-5H2z"/><path id="snd" d="M13 6.5a5 5 0 0 1 0 7M15 4a8.500 8.500 0 0 1 0 12" fill="none" stroke="#f7ecd6" stroke-width="1.800"/></svg></button></div>
+    <div id="tip"></div>
+    <div id="pad"><div id="stick"><i></i></div></div>
+    <div id="btn"><button id="bL">攻撃</button><button id="bH">大技</button><button id="bD">回避</button><button id="bK"><span>特技</span></button><button id="bU"><span>時代<br>解放</span></button></div>
+    <div id="key">移動 WASD　攻撃 J　大技 K　特技 I　回避 スペース　時代解放 L</div>
+  </div>
+  <div id="cue"><i></i><b></b></div><div id="mk"><b>！</b></div><div id="note"></div>
+  <div id="call"></div>
+</section>
+<div id="wait" class="hide">次の相手を呼んでいます</div>
+
+<style>
+.sheet{position:fixed;inset:0;display:grid;align-items:end;justify-items:center;pointer-events:none}.sheet>div{pointer-events:auto;width:min(560px,100%);max-height:86%;overflow:auto;background:var(--ground);padding:20px 20px max(20px,env(safe-area-inset-bottom));border-radius:20px 20px 0 0;display:grid;gap:14px;touch-action:pan-y}
+.sheet h2{font-size:clamp(26px,7.4vw,38px)}.sheet p{margin:0;font-weight:500}.btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.btns button{min-height:50px;border-radius:14px;background:#38261d}.btns .main{background:var(--a);color:#1c1310;font-weight:900}
+#wait{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--ground);padding:16px 22px;border-radius:14px;z-index:6;text-align:center;width:max-content;max-width:86vw}
+#res>div{gap:12px;max-height:56%;padding-bottom:0}#res .btns{z-index:3;position:sticky;bottom:0;background:var(--ground);padding:10px 0 max(16px,env(safe-area-inset-bottom));grid-template-columns:repeat(3,1fr)}#res .btns .main{grid-column:1/-1}#res .btns button{min-height:44px;font-size:15px}#res .btns .main{min-height:50px;font-size:17px}
+#ru{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;background:#ffc23c;color:#1c1310;border-radius:14px;overflow:hidden}#ru img{width:104px;height:76px;object-fit:cover;display:block}#ru p{font-size:14px;line-height:1.4;padding:10px 14px 10px 0;grid-column:-2/-1}#ru p:only-child{grid-column:1/-1;padding:12px 16px}#ru b{display:block;font-weight:900;font-size:17px;line-height:1.35}
+#rg{display:grid;gap:9px}.stars{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:13px}.stars span{opacity:.45}.stars b{display:block;font-size:30px;line-height:1.1;color:#8a7565}.stars .on{opacity:1}.stars .on b{color:#ffd257}
+.gain{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;font-size:14px}.gain .coin{font:400 27px/1 "Dela Gothic One",sans-serif}.gain em{font-style:normal;color:#ffd257}.gain p{font-weight:700}.str{font-size:14px}
+#uw{display:flex;gap:7px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}#uw button{flex:0 0 70px;height:52px;border-radius:10px;overflow:hidden;padding:0;border:3px solid transparent;background:#38261d}#uw button[aria-pressed=true]{border-color:#ffc23c}#uw img{width:100%;height:100%;object-fit:cover;display:block}
+#un small{font-weight:500;font-size:13px}#ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#ul li{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:center;font-size:13px;font-weight:500;line-height:1.4}#ul b{display:block;font-size:17px;font-weight:900;line-height:1.3}#ul button{min-height:52px;border-radius:12px;background:#ffc23c;color:#1c1310;font-size:13px;line-height:1.3;padding:4px}#ul button .coin{display:block;font-size:17px}#ul button:disabled{background:#38261d;color:var(--ink);opacity:.6}
+.pips{display:flex;gap:3px;margin-top:5px}.pips i{flex:1;height:7px;border-radius:2px;background:#4a3529}.pips i.on{background:#ffc23c}
+#res .w{display:grid;grid-template-columns:104px 1fr;gap:16px;align-items:stretch}
+#strata{border-radius:12px;overflow:hidden;display:grid;font-size:11px;line-height:1.2;position:relative;min-height:176px}#strata span{display:flex;align-items:center;justify-content:center;position:relative;color:#1c1310;font-weight:900;text-align:center;transition:flex .5s}#strata span.x{outline:3px solid #fff3d8;outline-offset:-3px;z-index:1}
+#res dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;align-content:start}#res dt{font-weight:500;opacity:.8}#res dd{margin:0}
+#res .fact{font-size:15px}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cells div{border-radius:12px;overflow:hidden;background:#38261d;font-size:13px;line-height:1.35}.cells p{padding:8px 10px 10px;font-weight:700}.cells small{display:block;font-weight:500;font-size:13px}.cells img,.cells .q{width:100%;aspect-ratio:1.5;object-fit:cover;display:grid;place-content:center;font-size:30px;background:#2a1b15}
+#help ul{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-weight:500;font-size:15px}#help li b{display:block;font-weight:900;font-size:16px}
+@media (min-aspect-ratio:1/1){.sheet{justify-items:end}.sheet>div{border-radius:20px 0 0 0;width:min(520px,56vw);max-height:96%}#res>div{max-height:96%}}
+</style>
+<section id="res" class="sheet hide"><div><h2 id="rh"></h2><p id="rs"></p><div id="ru" class="hide"></div><div id="rg"></div><div class="w"><div id="strata" aria-hidden="true"></div><div style="display:grid;gap:10px;align-content:start"><dl id="rd"></dl><p class="fact" id="rf"></p></div></div><div class="btns"><button class="main" id="bN">次のステージへ</button><button id="bG">強化</button><button id="bA">もう一度</button><button id="bT">選び直す</button></div></div></section>
+<section id="up" class="sheet hide"><div><div class="bar2"><h2>強化</h2><span class="coin cv" style="font-size:20px">0</span></div><div id="uw"></div><div id="un"></div><ul id="ul"></ul><div class="btns"><button class="main" data-x>閉じる</button></div></div></section>
+<section id="buy" class="sheet hide"><div><h2>製品版で、続きへ</h2><p>体験版は、ティラノとトリケラで第1章（ステージ10）まで。製品版では、残りの40ステージと、影になっている6体が使えます。</p><p><b id="bp">予定価格 500円（買い切り）</b></p><div class="cells" id="bst"></div><div class="cells" id="bc"></div><div class="btns"><p id="bm" class="hide" role="status"></p><button id="bBuy" class="main hide">購入する</button><button id="bRes" class="hide">購入を復元</button><button id="bTest"></button><button class="main" data-x>閉じる</button></div></div></section>
+<section id="box" class="sheet hide"><div><h2>標本箱</h2><p>倒した敵が、ここに並びます。ボスは空想の生きものです。</p><div class="cells" id="cells"></div><div class="btns"><button class="main" data-x>閉じる</button></div></div></section>
+<section id="help" class="sheet hide"><div><h2>遊び方</h2><ul>
+<li><b>勝ち方は2つ</b>相手の体力をなくすか、戦場をぜんぶ自分の時代で塗りつぶす。</li>
+<li><b>時代の境目を押す</b>攻撃を当てると、自分の時代が相手側へ広がる。自分の時代の中では、攻撃が25%強くなり、足も速くなる。</li>
+<li><b>歩く・走る</b>左のスティックを軽く倒すと歩き、大きく倒すと走る。走ると相手に背を向けて、すばやく逃げられる。</li>
+<li><b>ステージ</b>最後のボスをたおすとクリア。体験版はステージ10まで。進むほど戦いの数が増え、5の倍数で強ボス、10の倍数で大ボスが出る。</li>
+<li><b>回りこみ</b>相手の足もとの輪は、赤が正面、黄色が横、白い金色が後ろ。横から当てると約1.4倍、後ろからだと約1.8倍の大ダメージ。相手は打つ直前に向きが決まるので、横へ走れば連続技もかわせる。後ろに居つづけると、尾で払われたり、急に向き直られたりする。</li>
+<li><b>正面は読まれる</b>正面でかわして打つだけをくり返すと、動きを読まれて反撃される。連続技の途中も、正面からでは止まらない。</li>
+<li><b>相手の特色</b>「かたい甲羅」「空中戦」など、相手ごとに攻略がちがう。右上の札と、戦いの前のヒントを見よう。</li>
+<li><b>つかまったら</b>どのボタンでもいいので連打。早くふりほどくと、反撃のチャンス。</li>
+<li><b>ボス</b>軽い攻撃ではひるまない。体力が減ると怒り、速く強くなる。連続技のあとは息が切れて、すきができる。怒ったボスの時代解放は二段がまえ。</li>
+<li><b>骨砕き</b>ボスには、見切り→反撃でひるませ、続けて見切ったら、横か後ろへ回りこんで反撃すると骨砕き。背後から反撃すれば、一発で骨砕き（「むずかしい」をのぞく）。途中で攻撃を受けても、しばらくは続きからねらえる（「むずかしい」では数えなおし）。</li>
+<li><b>特性と回避</b>味方の8体は、特性も回避の動きもちがう。体力の下のゲージが、特性のたまり具合。</li>
+<li><b>コインと強化</b>戦うとコインと経験値がもらえる。コインで体力、攻撃、速さ、侵食、特性を強くできる。</li>
+<li><b>攻撃と大技</b>攻撃は3回つながる。大技は溜めが長いが、相手の攻撃中に当てると骨まで響く。</li>
+<li><b>追撃と特技</b>回避してすぐ攻撃すると、踏みこんで当てる追撃になる。特技は生きものごとに違い、しばらくするとまた使える。</li>
+<li><b>回避と見切り</b>攻撃が来ると、相手の頭に「！」、自分のまわりに赤い輪が出る。輪が縮んで<b style="display:inline;color:#ffd23c">金色</b>になったら「回避」。成功すると見切りになり、相手がよろけて反撃できる。</li>
+<li><b>一時停止と音</b>ふだんは隠れている。画面の上のほうを押すと、少しの間だけ出る。</li>
+<li><b>琥珀</b>空から落ちてくる琥珀に触れると、時代が大きく広がる。相手も取りにくる。</li>
+<li><b>時代解放</b>円がたまったら使える必殺技。生きものごとに違う。</li>
+<li><b>強さ</b>体力と攻撃をまとめた数字。相手も、こちらの強化と勝ち負けに合わせて変わる。</li></ul><div class="btns"><button id="bPr">回避の練習</button><button class="hbt"></button><button id="bLic">ライセンス</button><button id="bPv">プライバシー</button><button class="main" data-x>閉じる</button></div></div></section>
+<section id="lic" class="sheet hide"><div><h2>ライセンス</h2><p>このアプリは次の部品を使っています。</p><pre id="lict" style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:500 12px/1.5 sans-serif;touch-action:pan-y"></pre><div class="btns"><button class="main" data-x>閉じる</button></div></div></section>
+<section id="priv" class="sheet hide"><div><h2>プライバシー</h2><p>このアプリは、名前、メールアドレス、位置情報など、個人の情報を集めません。</p><p>広告はありません。遊び方を記録して、外へ送ることもしません。</p><p>遊んだ記録は、この端末の中に保存します。iPhoneのバックアップをとっている場合は、その中にも含まれます。</p><p id="pvb">購入の手続きはAppleが行います。カードの番号などが、このアプリに渡ることはありません。</p><div class="btns"><button class="main" data-x>閉じる</button></div></div></section>
+<section id="pz" class="sheet hide"><div><h2>一時停止</h2><div class="btns"><button class="main" id="pC">つづける</button><button id="pH">遊び方</button><button id="pS"></button><button class="hbt"></button><button id="pQ">やめて選び直す</button></div></div></section>
+<script>{const bad=()=>{const l=document.getElementById('load');if(!l.classList.contains('hide')&&!(window.__G&&window.__G.ready))document.getElementById('lt').textContent='この端末では読み込めませんでした。もう一度開いてみてください。'};addEventListener('error',bad);window.loadFail=bad}</script>
+<script type="module" src="app.js" onerror="loadFail()"></script>
+</body>
+</html>
