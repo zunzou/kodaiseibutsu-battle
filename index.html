@@ -8,6 +8,7 @@
 <link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="古代生物バトル"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="stylesheet" href="fonts.css">
+<link rel="preload" as="image" href="load_rex.jpg"><link rel="preload" as="image" href="load_trike.jpg"><link rel="preload" as="font" type="font/woff2" href="dela.woff2" crossorigin>
 <style>
 :root{color-scheme:dark;--a:#ff7a3c;--b:#7db8ff;--ink:#f7ecd6;--ground:#1c1310}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -24,11 +25,56 @@ h1,h2,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-w
 <canvas id="c"></canvas>
 
 <style>
-#load{position:fixed;inset:0;display:grid;place-content:center;gap:18px;padding:24px;background:linear-gradient(#2b1712 0 34%,#4a2418 34% 47%,#6e3a22 47% 58%,#94613a 58% 72%,#3d3a35 72% 84%,#23201f 84%);text-align:center;z-index:9;transition:opacity .6s}
-#load h1{font-size:clamp(38px,11vw,72px);text-shadow:0 3px 0 #1c1310}
-#load p{margin:0}#bar{height:10px;width:min(72vw,360px);margin:auto;border-radius:9px;background:#1c1310;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffb44a}
+/* 最初の画面: 2頭が時代の裂け目をはさんでにらみ合い、読み終わると裂け目から開く */
+#load{position:fixed;inset:0;z-index:9;overflow:hidden;--bg:#0d0605;
+ --pa:polygon(0 0,59% 0,54.5% 19%,58% 27%,50% 48%,53.5% 55%,46% 78%,48.5% 84%,43% 100%,0 100%);
+ --pb:polygon(59% 0,100% 0,100% 100%,43% 100%,48.5% 84%,46% 78%,53.5% 55%,50% 48%,58% 27%,54.5% 19%);
+ --pc:polygon(58.6% 0,59.6% 0,55.1% 19%,58.7% 27%,50.6% 48%,54.1% 55%,46.6% 78%,49% 84%,43.4% 100%,42.6% 100%,48% 84%,45.5% 78%,53% 55%,49.4% 48%,57.4% 27%,54% 19%)}
+#load:not(.go){background:var(--bg)}
+#load .sd{position:absolute;inset:0;will-change:transform;transition:transform .85s cubic-bezier(.7,0,.25,1)}
+#load .sd i{position:absolute;top:0;bottom:0;width:62%;background:center 34%/cover no-repeat;animation:lz 14s ease-out both}
+#load .sa{clip-path:var(--pa);--x:-104%;animation:la .55s cubic-bezier(.1,.9,.2,1) both}
+#load .sb{clip-path:var(--pb);--x:104%;animation:la .55s .12s cubic-bezier(.1,.9,.2,1) both}
+#load .sa i{left:0;background-image:url(load_rex.jpg);transform-origin:70% 40%}
+#load .sb i{right:0;background-image:url(load_trike.jpg);transform-origin:30% 40%}
+#load .cr{position:absolute;inset:0;filter:drop-shadow(0 0 5px #ffb14a) drop-shadow(0 0 20px #ff5a1e);animation:lc 1.7s .6s ease-in-out infinite alternate;transition:opacity .25s}
+#load .cr i{position:absolute;inset:0;background:linear-gradient(#fff3cf,#ffd27a);clip-path:var(--pc);animation:lk .5s .4s cubic-bezier(.3,0,.1,1) both}
+#lc{position:absolute;inset:0;width:100%;height:100%}
+#load .ft{position:absolute;left:0;right:0;bottom:0;padding:90px 24px max(22px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:10px;text-align:center;background:linear-gradient(transparent,rgba(13,6,5,.72) 42%,rgba(13,6,5,.95));transition:opacity .3s,transform .5s}
+#load h1{font-size:clamp(44px,min(12.6vw,17vh),104px);white-space:nowrap;letter-spacing:.01em;color:#fff1d0;background:linear-gradient(#fffaf0 18%,#ffd98a 46%,#ff8a34 62%,#c93512 88%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #2a0a04) drop-shadow(0 0 22px rgba(255,96,30,.6));animation:lt .5s .75s cubic-bezier(.15,1.3,.4,1) both}
+#load p{margin:0}
+#load .bl{display:flex;align-items:center;gap:12px;width:min(78vw,460px)}
+#bar{flex:1;height:8px;background:rgba(255,220,170,.16);transform:skewX(-24deg);overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c93512,#ff8a34 60%,#fff3cf);transition:width .35s}
+#lp{font:400 17px/1 "Dela Gothic One",sans-serif;width:3.1em;text-align:right;font-variant-numeric:tabular-nums}
+#lf{font-size:14px;font-weight:500;line-height:1.5;min-height:1.5em;max-width:min(92vw,48em);color:#f3dcc0;text-wrap:balance;word-break:auto-phrase}
+#lt{font-size:12px;color:#c9a88a}#lt:empty{display:none}
+#load.go{pointer-events:none}#load.go .sd{transform:translate(var(--x),var(--y,0));animation:none}
+#load.go .cr{opacity:0;animation:none}#load.go .ft{opacity:0;transform:scale(1.12)}#load.go #lc{opacity:0;transition:opacity .4s}
+#load::after{content:"";position:absolute;inset:0;background:#fff3dc;opacity:0;pointer-events:none;animation:lf .5s .72s ease-out}#load.go::after{animation:lf2 .6s ease-out}
+@keyframes la{from{transform:translate(var(--x),var(--y,0))}}
+@keyframes lz{from{transform:scale(1.22)}to{transform:scale(1.03)}}
+@keyframes lk{from{transform:scaleY(0);transform-origin:50% 0}to{transform:none;transform-origin:50% 0}}
+@keyframes lc{to{filter:drop-shadow(0 0 9px #ffd27a) drop-shadow(0 0 38px #ff6a1e)}}
+@keyframes lt{from{transform:scale(2.6);opacity:0}}
+@keyframes lf{from{opacity:.75}to{opacity:0}}
+@keyframes lf2{from{opacity:.9}to{opacity:0}}
+@media (max-aspect-ratio:1/1){
+#load{--pa:polygon(0 0,100% 0,100% 33%,80% 37.5%,72% 35%,50% 41.5%,43% 39%,21% 45%,14% 43%,0 47%);
+ --pb:polygon(100% 33%,100% 100%,0 100%,0 47%,14% 43%,21% 45%,43% 39%,50% 41.5%,72% 35%,80% 37.5%);
+ --pc:polygon(100% 32.7%,100% 33.4%,80% 37.9%,72% 35.4%,50% 41.9%,43% 39.4%,21% 45.4%,14% 43.4%,0 47.4%,0 46.7%,14% 42.6%,21% 44.6%,43% 38.6%,50% 41.1%,72% 34.6%,80% 37.1%)}
+#load .sd i{width:100%}#load .sa{--x:0;--y:-50%}#load .sb{--x:0;--y:70%}
+#load .sa i{bottom:53%;background-position:62% 30%}#load .sb i{top:33%;bottom:18%;background-position:30% 50%}
+@keyframes lk{from{transform:scaleX(0);transform-origin:0 50%}to{transform:none;transform-origin:0 50%}}
+}
 </style>
-<section id="load"><h1>古代生物<br>バトル</h1><div id="bar"><i></i></div><p id="lt">地層を掘っています</p></section>
+<section id="load"><div class="sd sa"><i></i></div><div class="sd sb"><i></i></div><div class="cr"><i></i></div><canvas id="lc"></canvas>
+<div class="ft"><h1>古代生物バトル</h1><div class="bl"><div id="bar"><i></i></div><span id="lp">0%</span></div><p id="lf"></p><p id="lt" role="status"></p></div></section>
+<script>{ // 読み込みの進み具合、豆知識、舞い上がる火の粉
+const $=i=>document.getElementById(i),L=$('load');window.loadP=v=>{$('bar').firstElementChild.style.width=v+'%';$('lp').textContent=Math.round(v)+'%'};
+const F=['ティラノサウルスとトリケラトプスは、同じ時代の同じ土地で生きていた。','噛む力は陸の動物で最大級。ティラノサウルスは、獲物を骨ごと砕いた。','角をかみ折られ、そのあと治った跡のあるトリケラトプスの化石が見つかっている。','攻撃を当てるほど、戦場が自分の時代に変わっていく。'];let n=Math.floor(Math.random()*F.length);const f=()=>{$('lf').textContent=F[n++%F.length]};f();const iv=setInterval(()=>L.classList.contains('go')?clearInterval(iv):f(),4200);
+const c=$('lc'),x=c.getContext('2d'),P=[];let W,H,t0=0;const rs=()=>{W=c.width=innerWidth;H=c.height=innerHeight};rs();addEventListener('resize',rs);const mk=y=>({x:Math.random()*W,y,v:30+Math.random()*90,r:.7+Math.random()*2.1,p:Math.random()*6.3});for(let i=0;i<70;i++)P.push(mk(Math.random()*H));
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(function d(t){if(L.classList.contains('hide')){removeEventListener('resize',rs);return}const dt=Math.min(.05,(t-t0)/1000);t0=t;x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';P.forEach((q,i)=>{q.y-=q.v*dt;q.x+=Math.sin(t/700+q.p)*22*dt;if(q.y<-9)P[i]=mk(H+9);const a=.45+.45*Math.sin(t/170+q.p);x.fillStyle=`rgba(255,${120+q.r*40|0},50,${a})`;x.beginPath();x.arc(q.x,q.y,q.r,0,7);x.fill();x.fillStyle=`rgba(255,90,20,${a*.16})`;x.beginPath();x.arc(q.x,q.y,q.r*4,0,7);x.fill()});requestAnimationFrame(d)})}</script>
 
 <style>
 #title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
@@ -94,6 +140,7 @@ h1,h2,.big{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-w
 #btn{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));width:212px;height:280px;pointer-events:none}
 #btn button{position:absolute;border-radius:50%;pointer-events:auto;touch-action:none;background:rgba(28,19,16,.66);border:3px solid rgba(247,236,214,.65);font-weight:900;font-size:15px;line-height:1.15;padding:0}
 #btn button.dn{transform:scale(.92);background:rgba(247,236,214,.35)}#btn button.no{opacity:.45}
+#bH small{display:block;font-size:10px;line-height:1.1;letter-spacing:-.02em}
 #bL.flk{box-shadow:0 0 0 3px #ffc83a,0 0 22px #ffc83a88}#bL.bk{box-shadow:0 0 0 5px #fff0a0,0 0 34px #ffe27acc}
 #bL{right:0;bottom:0;width:104px;height:104px;font-size:19px!important;border-color:var(--a)!important}#bH{right:8px;bottom:115px;width:80px;height:80px}#bK{right:104px;bottom:88px;width:78px;height:78px;border:0!important;background:conic-gradient(#ffe2a6 var(--u,0%),#634b3d 0)!important}#bK span{position:absolute;inset:7px;border-radius:50%;display:grid;place-content:center;background:#3a2419}#bD{right:116px;bottom:0;width:80px;height:80px}
 #bU{right:74px;bottom:188px;width:86px;height:86px;border:0!important;background:conic-gradient(var(--a) var(--u,0%),#634b3d 0)!important}#bU span{position:absolute;inset:8px;border-radius:50%;display:grid;place-content:center;background:#2a1b15}#bU.rdy span{background:var(--a);color:#1c1310}#bU.rdy{animation:pl 1s infinite alternate}@keyframes pl{to{box-shadow:0 0 26px 5px var(--a)}}
@@ -171,6 +218,7 @@ body.boss #n1{color:#ff7a66}body.boss #hud::before{content:"";position:absolute;
 <li><b>ボス</b>軽い攻撃ではひるまない。体力が減ると怒り、速く強くなる。連続技のあとは息が切れて、すきができる。怒ったボスの時代解放は二段がまえ。</li>
 <li><b>骨砕き</b>ボスには、見切り→反撃でひるませ、続けて見切ったら、横か後ろへ回りこんで反撃すると骨砕き。背後から反撃すれば、一発で骨砕き（「むずかしい」をのぞく）。途中で攻撃を受けても、しばらくは続きからねらえる（「むずかしい」では数えなおし）。</li>
 <li><b>特性と回避</b>味方の8体は、特性も回避の動きもちがう。体力の下のゲージが、特性のたまり具合。</li>
+<li><b>ティラノとトリケラ</b>ティラノは、小回りとかみつきで攻める。時代解放は、空から隕石を降らせる「隕石の冬」。トリケラは、走るほど速く重くなり、急には曲がれないが、そのままぶつかれば「ぶちかまし」。大技を長押しすると、正面の攻撃を受け止め、はなすと突き上げる。時代解放「花嵐の大暴走」は、スティックで曲がって何度でも突っこめる。「攻撃」を押すと、その場でとどめ。</li>
 <li><b>コインと強化</b>戦うとコインと経験値がもらえる。コインで体力、攻撃、速さ、侵食、特性を強くできる。</li>
 <li><b>攻撃と大技</b>攻撃は3回つながる。大技は溜めが長いが、相手の攻撃中に当てると骨まで響く。</li>
 <li><b>追撃と特技</b>回避してすぐ攻撃すると、踏みこんで当てる追撃になる。特技は生きものごとに違い、しばらくするとまた使える。</li>
