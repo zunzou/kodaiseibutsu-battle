@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>数えない設定｜古代生物バトル 体験版</title><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:20px;padding:24px;background:#1b1210;color:#fbf1df;font:17px/1.7 sans-serif;text-align:center}h1{margin:0;font-size:26px}p{margin:0;max-width:24em}a{padding:16px;border-radius:14px;background:#ff7a3d;color:#1b1210;font-weight:700;text-decoration:none}</style>
+<h1 id="h">設定しています</h1><p id="m"></p><a href="./">体験版を遊ぶ</a>
+<script>
+// この端末のブラウザを、体験版の人数に入れない。ゲームは「jidai-t-○○」の印がある種類を送らないので、先に全部付けておく
+const h = document.getElementById('h'), m = document.getElementById('m');
+try { for (const k of ['open', 'start', 'c1', 'c5', 'c10', 'buy']) localStorage.setItem('jidai-t-' + k, '1'); h.textContent = 'このブラウザは数えません'; m.textContent = '体験版を遊ぶときは、いつもこのページから開いてください。遊んだ記録はそのままです。' }
+catch { h.textContent = '設定できませんでした'; m.textContent = 'プライベートブラウズを切って、もう一度開いてください。' }
+</script></html>
