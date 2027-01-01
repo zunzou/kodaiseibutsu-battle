@@ -5,6 +5,6 @@
 <script>
 // この端末のブラウザを、体験版の人数に入れない。ゲームは「jidai-t-○○」の印がある種類を送らないので、先に全部付けておく
 const h = document.getElementById('h'), m = document.getElementById('m');
-try { for (const k of ['open', 'start', 'c1', 'c5', 'c10', 'buy']) localStorage.setItem('jidai-t-' + k, '1'); h.textContent = 'このブラウザは数えません'; m.textContent = '体験版を遊ぶときは、いつもこのページから開いてください。遊んだ記録はそのままです。' }
+try { for (const k of ['open', 'start', 'b1', 'l1', 'c1', 'c5', 'c10', 'buy']) localStorage.setItem('jidai-t-' + k, '1'); h.textContent = 'このブラウザは数えません'; m.textContent = '体験版を遊ぶときは、いつもこのページから開いてください。遊んだ記録はそのままです。' }
 catch { h.textContent = '設定できませんでした'; m.textContent = 'プライベートブラウズを切って、もう一度開いてください。' }
 </script></html>
